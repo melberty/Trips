@@ -1,0 +1,32 @@
+/* Counts taps only. Never names, photos, catchphrases, chat, ZIP codes or friend lists. */
+const SITE=location.origin+location.pathname.replace(/index\.html$/,'');
+const tk=(()=>{
+const get=k=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const log=window.__ev=[],off=()=>get('nocount')==='1'||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
+const OK={screen:1,item:1,liked:1,kind:1,how:1,answer:1,days_since_first:1,visit_number:1};
+let on=false;
+const start=()=>{if(on||off()||!/^G-[A-Z0-9]+$/.test(window.GA_ID||''))return;on=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());
+gtag('config',GA_ID,{send_page_view:false,page_location:SITE,page_referrer:'',allow_google_signals:false,allow_ad_personalization_signals:false});
+const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.append(s)};
+const tk=(name,p={})=>{if(off())return;const q={};for(const k in p)if(OK[k]&&/^[\w-]{1,24}$/.test(String(p[k])))q[k]=p[k];log.push([name,q]);start();if(on)gtag('event',name,{...q,page_location:SITE})};
+const now=Date.now(),first=+get('v0')||now,last=+get('v1')||0;let n=+get('vn')||0;
+if(!off()){if(now-last>18e5)n++;set('v0',first);set('v1',now);set('vn',n);tk('visit',{days_since_first:Math.min(60,Math.floor((now-first)/864e5)),visit_number:Math.min(50,n)})}
+const h=/^#(trip|out)-([a-z]+)?/.exec(location.hash);if(h)tk('opened_shared_trip',{kind:h[1]==='out'?'town':h[2]||'trip'});
+document.addEventListener('click',e=>{const t=e.target,c=x=>t.closest?.(x);let b;
+if(b=c('[data-p=kind]'))tk('pick_kind',{kind:b.dataset.q});
+else if(c('[data-p=mkgo]'))tk('open_made_up');
+else if(c('[data-p=new]'))tk('start_plan');
+else if(c('[data-cp]'))tk('share',{how:'copy'});
+else if(c('[data-sm]'))tk('share',{how:'text'});
+else if(c('a[href*="wa.me"]'))tk('share',{how:'whatsapp'});
+else if(c('[data-send]'))tk('send_invite');
+else if(c('[data-frok]'))tk('add_friend');
+else if(c('#dbk'))tk('book_activities');
+else if(b=c('[data-p=left]'))tk('still_do_myself',{answer:(b.dataset.q||'').replace(/\W+/g,'_').slice(0,24)});
+else if(c('[data-p=realp]'))tk('plan_it_for_real');
+else if(b=c('[data-ans]')){const a=b.dataset.ans;tk('would_you_go',{answer:a});set('ans','1');const w=document.getElementById('asked');if(w){w.innerHTML='<b>'+(a==='yes'?"Then make it happen":a==='maybe'?"Maybe is how it starts":"Dreaming counts")+'</b><p class="small soft">Thanks for telling us.</p>'}}
+else if(b=c('#nocount')){const x=off();if(get('nocount')==='1'){set('nocount','0')}else{set('nocount','1');try{['v0','v1','vn'].forEach(k=>localStorage.removeItem(k))}catch{};window['ga-disable-'+window.GA_ID]=true}lab()}
+},true);
+const lab=()=>{const b=document.getElementById('nocount');if(b)b.textContent=off()?"You're not counted":"Don't count me"};document.addEventListener('DOMContentLoaded',lab);if(document.readyState!=='loading')lab();
+return tk})();
+const ansd=()=>{try{return localStorage.getItem('ans')==='1'}catch{return false}};
